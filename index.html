@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LibroManía">
+<title>LibroManía · Jimena</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  /* ══════════════════════════════════
+     BASE
+  ══════════════════════════════════ */
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --primary: #5b3a8c;
+    --gold: #f5a623;
+    --white: #fffdf7;
+    --text: #2c1a4e;
+    --radius: 18px;
+    --shadow: 0 8px 32px rgba(91,58,140,0.18);
+  }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: #1a0d2e;
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ══════════════════════════════════
+     FONDOS ACUARELA POR MUNDO
+  ══════════════════════════════════ */
+  .world-bg {
+    position: fixed; inset: 0; z-index: 0;
+    transition: background 1.2s ease;
+  }
+  /* Mundo 1 — Azules / mar */
+  .world-bg.w1 { background: radial-gradient(ellipse at 20% 50%, #d4e8f7 0%, #a8cfe8 30%, #7ab4d4 60%, #4a90b8 100%); }
+  /* Mundo 2 — Tierras / cerámica */
+  .world-bg.w2 { background: radial-gradient(ellipse at 70% 30%, #f5e6c8 0%, #e8c99a 35%, #d4a872 65%, #b8875a 100%); }
+  /* Mundo 3 — Rosas / flores */
+  .world-bg.w3 { background: radial-gradient(ellipse at 30% 60%, #fce4f0 0%, #f7b8d8 35%, #f088ba 65%, #d45e96 100%); }
+  /* Mundo 4 — Verdes / jardín */
+  .world-bg.w4 { background: radial-gradient(ellipse at 60% 40%, #d8f0e0 0%, #a8d8b8 35%, #78c090 65%, #4a9868 100%); }
+  /* Mundo 5 — Violetas / abstracto */
+  .world-bg.w5 { background: radial-gradient(ellipse at 40% 50%, #ead8f8 0%, #c8a8ee 35%, #a070d8 65%, #7040b8 100%); }
+  /* Mundo 6 — Naranjas / atardecer */
+  .world-bg.w6 { background: radial-gradient(ellipse at 50% 30%, #fef0d0 0%, #f8c878 35%, #f09840 65%, #d86020 100%); }
+  /* Mundo 7 — Rojos / pasión */
+  .world-bg.w7 { background: radial-gradient(ellipse at 30% 40%, #fde0e0 0%, #f8a8a8 35%, #e86060 65%, #c02020 100%); }
+  /* Mundo 8 — Grises / carboncillo */
+  .world-bg.w8 { background: radial-gradient(ellipse at 60% 60%, #e8e8ee 0%, #c0c0d0 35%, #9090a8 65%, #606080 100%); }
+  /* Mundo 9 — Azules nocturnos */
+  .world-bg.w9 { background: radial-gradient(ellipse at 40% 30%, #d0d8f8 0%, #9098d8 35%, #5060b8 65%, #202880 100%); }
+  /* Mundo 10 — Arcoíris celebración */
+  .world-bg.w10 { background: linear-gradient(135deg, #ffd6e0 0%, #ffeaa7 20%, #dfe6a8 40%, #a8e6cf 60%, #a8d8ea 80%, #dcd6f7 100%); }
+
+  /* Textura acuarela encima */
+  .world-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  /* ══════════════════════════════════
+     SCREENS
+  ══════════════════════════════════ */
+  .screen {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px 20px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.hidden { display: none; }
+
+  /* ══════════════════════════════════
+     TARJETAS / CARD
+  ══════════════════════════════════ */
+  .card {
+    background: rgba(255,253,247,0.92);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    width: 100%; max-width: 420px;
+  }
+
+  /* ══════════════════════════════════
+     TIPOGRAFÍA
+  ══════════════════════════════════ */
+  h1 { font-size: 2.4rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+  h2 { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+  .subtitle { font-size: 1rem; color: #7a6a90; margin-top: 4px; }
+  .book-tag { font-size: 0.72rem; font-weight: 600; color: #9a7abf; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+  /* ══════════════════════════════════
+     BOTONES
+  ══════════════════════════════════ */
+  .btn {
+    display: block; width: 100%;
+    padding: 16px 20px;
+    border: none; border-radius: 14px;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    text-align: center;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-gold { background: var(--gold); color: #2c1a0e; }
+  .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+  .btn + .btn { margin-top: 12px; }
+
+  /* ══════════════════════════════════
+     PANTALLA INICIO
+  ══════════════════════════════════ */
+  #screen-home .logo { font-size: 3.2rem; margin-bottom: 4px; }
+  #screen-home .tagline { font-size: 0.9rem; color: #9a7abf; margin-bottom: 32px; }
+  #screen-home .stats-row {
+    display: flex; gap: 12px; margin-bottom: 28px;
+  }
+  .stat-box {
+    flex: 1; background: rgba(91,58,140,0.08); border-radius: 12px;
+    padding: 12px 8px; text-align: center;
+  }
+  .stat-box .val { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+  .stat-box .lbl { font-size: 0.72rem; color: #9a7abf; margin-top: 2px; }
+
+  /* ══════════════════════════════════
+     MAPA DE MUNDOS
+  ══════════════════════════════════ */
+  #screen-map .world-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-top: 16px;
+  }
+  .world-btn {
+    border: none; border-radius: 14px;
+    padding: 16px 12px; cursor: pointer;
+    text-align: center; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .world-btn:active { transform: scale(0.96); }
+  .world-btn.locked { opacity: 0.45; filter: grayscale(0.6); }
+  .world-btn .w-num { font-size: 1.5rem; font-weight: 800; }
+  .world-btn .w-name { font-size: 0.78rem; font-weight: 600; margin-top: 2px; }
+  .world-btn .w-prog { font-size: 0.7rem; margin-top: 6px; opacity: 0.8; }
+  .lock-icon { position: absolute; top: 8px; right: 8px; font-size: 0.9rem; }
+
+  /* ══════════════════════════════════
+     PANTALLA PREGUNTA
+  ══════════════════════════════════ */
+  #screen-question {
+    padding: 16px;
+    justify-content: flex-start;
+    padding-top: env(safe-area-inset-top, 44px);
+  }
+
+  .q-header {
+    width: 100%; max-width: 420px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .q-header .world-badge {
+    background: rgba(255,255,255,0.85);
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 0.8rem; font-weight: 700; color: var(--primary);
+  }
+  .coins-display {
+    background: rgba(245,166,35,0.9);
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 700; color: #2c1a0e;
+  }
+
+  /* Barra de progreso */
+  .progress-bar {
+    width: 100%; max-width: 420px;
+    height: 8px; background: rgba(255,255,255,0.35);
+    border-radius: 8px; overflow: hidden; margin-bottom: 14px;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 8px;
+    background: linear-gradient(90deg, var(--gold), #ff9f43);
+    transition: width 0.5s ease;
+  }
+
+  .q-counter { font-size: 0.78rem; color: rgba(255,255,255,0.85); margin-bottom: 14px; text-align: center; }
+
+  .q-card {
+    background: rgba(255,253,247,0.93);
+    backdrop-filter: blur(14px);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 20px;
+    width: 100%; max-width: 420px;
+    margin-bottom: 14px;
+  }
+
+  .q-text {
+    font-size: 1.05rem; font-weight: 600;
+    color: var(--text); line-height: 1.5;
+  }
+
+  .opts-list { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+
+  .opt-btn {
+    background: rgba(255,253,247,0.88);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(91,58,140,0.12);
+    border-radius: 14px; padding: 14px 18px;
+    text-align: left; cursor: pointer;
+    font-size: 0.95rem; font-weight: 500; color: var(--text);
+    transition: all 0.18s; display: flex; align-items: center; gap: 12px;
+  }
+  .opt-btn:active { transform: scale(0.98); }
+  .opt-btn .opt-letter {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(91,58,140,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; color: var(--primary);
+    flex-shrink: 0;
+  }
+  .opt-btn.correct {
+    background: #d4edda; border-color: #28a745;
+    animation: pulse-green 0.4s ease;
+  }
+  .opt-btn.wrong { background: #f8d7da; border-color: #dc3545; }
+  .opt-btn.reveal-correct { background: #d4edda; border-color: #28a745; }
+  .opt-btn:disabled { cursor: default; }
+
+  @keyframes pulse-green {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  /* ══════════════════════════════════
+     RESULTADO NIVEL
+  ══════════════════════════════════ */
+  #screen-result .result-icon { font-size: 4rem; margin-bottom: 12px; }
+  #screen-result .result-title { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+  #screen-result .result-sub { font-size: 0.95rem; color: #7a6a90; margin-bottom: 20px; }
+  #screen-result .rewards-row {
+    display: flex; gap: 12px; margin-bottom: 24px;
+  }
+  .reward-box {
+    flex: 1; border-radius: 12px; padding: 14px 8px; text-align: center;
+    background: rgba(91,58,140,0.07);
+  }
+  .reward-box .r-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+  .reward-box .r-lbl { font-size: 0.72rem; color: #9a7abf; }
+
+  /* ══════════════════════════════════
+     MISIÓN DIARIA
+  ══════════════════════════════════ */
+  #screen-mission .mission-card {
+    background: linear-gradient(135deg, #fce4f0, #ead8f8);
+    border-radius: var(--radius); padding: 20px;
+    margin-bottom: 16px; width: 100%; max-width: 420px;
+  }
+  .mission-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .mission-desc { font-size: 0.85rem; color: #7a6a90; line-height: 1.4; }
+  .mission-reward { font-size: 0.8rem; font-weight: 700; color: var(--gold); margin-top: 10px; }
+
+  /* Racha de días */
+  .streak-display {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(245,166,35,0.12); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 20px;
+    width: 100%; max-width: 420px;
+  }
+  .streak-fire { font-size: 1.5rem; }
+  .streak-text { font-size: 0.9rem; font-weight: 600; color: #b07a00; }
+
+  /* ══════════════════════════════════
+     FEEDBACK FLOTANTE
+  ══════════════════════════════════ */
+  .feedback-toast {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: 999;
+    background: rgba(255,253,247,0.97);
+    border-radius: 20px; padding: 20px 28px;
+    text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+  .feedback-toast.show { transform: translate(-50%, -50%) scale(1); }
+  .feedback-toast .fb-icon { font-size: 2.5rem; }
+  .feedback-toast .fb-text { font-size: 1rem; font-weight: 700; color: var(--primary); margin-top: 6px; }
+  .feedback-toast .fb-coins { font-size: 0.85rem; color: var(--gold); font-weight: 600; margin-top: 4px; }
+
+  /* ══════════════════════════════════
+     CELEBRACIONES
+  ══════════════════════════════════ */
+  #confetti-canvas {
+    position: fixed; inset: 0; z-index: 300;
+    pointer-events: none;
+  }
+
+  #celebration-overlay {
+    position: fixed; inset: 0; z-index: 310;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: rgba(10,4,25,0.55);
+    backdrop-filter: blur(4px);
+  }
+  #celebration-overlay.hidden { display: none; }
+
+  .celebration-card {
+    background: rgba(255,253,247,0.97);
+    border-radius: 28px;
+    padding: 36px 28px 28px;
+    text-align: center;
+    max-width: 360px; width: 100%;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+    animation: cel-in 0.55s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    position: relative; overflow: hidden;
+  }
+  @keyframes cel-in {
+    0%   { transform: scale(0.4) translateY(60px); opacity: 0; }
+    100% { transform: scale(1)   translateY(0);    opacity: 1; }
+  }
+
+  /* Fondo decorativo de la card */
+  .celebration-card::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(212,94,150,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .celebration-card > * { position: relative; z-index: 1; }
+
+  .cel-emoji {
+    font-size: 5.5rem; display: block; margin: 0 auto 8px;
+    animation: bounce-cel 0.7s ease-in-out infinite alternate;
+  }
+  @keyframes bounce-cel {
+    from { transform: translateY(0) rotate(-4deg) scale(1);   }
+    to   { transform: translateY(-14px) rotate(4deg) scale(1.06); }
+  }
+
+  .cel-supra {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: #9a7abf; margin-bottom: 4px;
+  }
+  .cel-title {
+    font-size: 2rem; font-weight: 900; line-height: 1.1;
+    color: var(--primary); margin-bottom: 6px;
+  }
+  .cel-sub {
+    font-size: 0.92rem; color: #7a6a90; margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  .cel-stats {
+    display: flex; gap: 10px; margin-bottom: 20px;
+  }
+  .cel-stat {
+    flex: 1; background: rgba(91,58,140,0.07);
+    border-radius: 14px; padding: 12px 6px;
+  }
+  .cel-stat .v { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+  .cel-stat .l { font-size: 0.68rem; color: #9a7abf; margin-top: 2px; }
+
+  .cel-world-badge {
+    border-radius: 16px; padding: 18px 16px; margin-bottom: 20px;
+    animation: glow-world 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes glow-world {
+    from { box-shadow: 0 4px 20px rgba(91,58,140,0.15); }
+    to   { box-shadow: 0 8px 32px rgba(91,58,140,0.35); }
+  }
+  .cel-world-badge .w-emoji { font-size: 2.8rem; }
+  .cel-world-badge .w-name  { font-size: 1.1rem; font-weight: 800; margin-top: 6px; }
+  .cel-world-badge .w-desc  { font-size: 0.8rem; opacity: 0.8; margin-top: 3px; }
+
+  .cel-jimena {
+    font-size: 1rem; font-weight: 700;
+    color: #d45e96; margin-bottom: 20px;
+  }
+
+  /* Stars rating */
+  .cel-stars { font-size: 1.8rem; margin-bottom: 8px; letter-spacing: 4px; }
+
+  /* ══════════════════════════════════
+     MONEDAS ANIMADAS
+  ══════════════════════════════════ */
+  .coin-fly {
+    position: fixed; z-index: 998;
+    font-size: 1.4rem; pointer-events: none;
+    animation: fly-up 0.9s ease-out forwards;
+  }
+  @keyframes fly-up {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120px) scale(0.5); opacity: 0; }
+  }
+
+  /* ══════════════════════════════════
+     BARRA SUPERIOR EN JUEGO
+  ══════════════════════════════════ */
+  .top-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    padding: env(safe-area-inset-top, 12px) 16px 0;
+    display: flex; align-items: center;
+    pointer-events: none;
+  }
+  .top-bar .back-btn {
+    pointer-events: all;
+    background: rgba(255,255,255,0.8); border: none;
+    border-radius: 50%; width: 36px; height: 36px;
+    font-size: 1.1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ══════════════════════════════════
+     TIMER
+  ══════════════════════════════════ */
+  .timer-ring {
+    width: 44px; height: 44px;
+    position: relative; flex-shrink: 0;
+  }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring .timer-text {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: var(--primary);
+  }
+  .timer-ring circle { transition: stroke-dashoffset 1s linear; }
+
+  /* ══════════════════════════════════
+     WORLD COLORS
+  ══════════════════════════════════ */
+  .wc1 { background: linear-gradient(135deg,#d4e8f7,#7ab4d4); color: #1a4a6e; }
+  .wc2 { background: linear-gradient(135deg,#f5e6c8,#b8875a); color: #5a2a00; }
+  .wc3 { background: linear-gradient(135deg,#fce4f0,#d45e96); color: #6e1a40; }
+  .wc4 { background: linear-gradient(135deg,#d8f0e0,#4a9868); color: #1a4a2e; }
+  .wc5 { background: linear-gradient(135deg,#ead8f8,#7040b8); color: #2e0a5a; }
+  .wc6 { background: linear-gradient(135deg,#fef0d0,#d86020); color: #5a2000; }
+  .wc7 { background: linear-gradient(135deg,#fde0e0,#c02020); color: #5a0000; }
+  .wc8 { background: linear-gradient(135deg,#e8e8ee,#606080); color: #1a1a2e; }
+  .wc9 { background: linear-gradient(135deg,#d0d8f8,#202880); color: #080820; }
+  .wc10 { background: linear-gradient(135deg,#ffd6e0,#dcd6f7); color: #2c1a4e; }
+</style>
+</head>
+<body>
+
+<!-- Fondo acuarela -->
+<div class="world-bg w1" id="world-bg"></div>
+
+<!-- Canvas confeti -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Overlay celebración -->
+<div id="celebration-overlay" class="hidden">
+  <div id="celebration-content"></div>
+</div>
+
+<!-- Toast de feedback -->
+<div class="feedback-toast" id="feedback-toast">
+  <div class="fb-icon" id="fb-icon"></div>
+  <div class="fb-text" id="fb-text"></div>
+  <div class="fb-coins" id="fb-coins"></div>
+</div>
+
+<!-- ══════════════ PANTALLA INICIO ══════════════ -->
+<div class="screen" id="screen-home">
+  <div class="card" style="text-align:center">
+    <div class="logo">📚</div>
+    <h1>LibroManía</h1>
+    <div class="tagline" style="font-size:0.82rem;color:#9a7abf;margin-bottom:4px">una Trivia para</div>
+    <div style="font-size:1.5rem;font-weight:800;color:#d45e96;letter-spacing:-0.5px;margin-bottom:20px">Jimena ♡</div>
+
+    <div class="stats-row" id="home-stats">
+      <div class="stat-box">
+        <div class="val" id="stat-coins">0</div>
+        <div class="lbl">Monedas</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="stat-level">1</div>
+        <div class="lbl">Nivel</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="stat-streak">0</div>
+        <div class="lbl">Racha</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="showMap()">Jugar</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="showMissions()">Misiones del día</button>
+  </div>
+</div>
+
+<!-- ══════════════ MAPA DE MUNDOS ══════════════ -->
+<div class="screen hidden" id="screen-map">
+  <div style="width:100%;max-width:420px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <button class="btn btn-outline" style="width:auto;padding:10px 18px" onclick="showHome()">← Inicio</button>
+      <div class="coins-display" id="map-coins">0 monedas</div>
+    </div>
+    <h2 style="color:rgba(255,255,255,0.95);text-shadow:0 2px 8px rgba(0,0,0,0.3)">Mundos</h2>
+    <div class="world-grid" id="world-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PANTALLA PREGUNTA ══════════════ -->
+<div class="screen hidden" id="screen-question">
+  <div class="q-header">
+    <div class="world-badge" id="q-world-badge">Mundo 1</div>
+    <div class="coins-display" id="q-coins">0</div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="q-counter" id="q-counter">Pregunta 1 de 20</div>
+
+  <div class="q-card">
+    <div class="book-tag" id="q-book-tag"></div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+
+  <div class="opts-list" id="opts-list"></div>
+</div>
+
+<!-- ══════════════ RESULTADO NIVEL ══════════════ -->
+<div class="screen hidden" id="screen-result">
+  <div class="card" style="text-align:center;max-width:420px">
+    <div class="result-icon" id="result-icon"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-sub" id="result-sub"></div>
+
+    <div class="rewards-row">
+      <div class="reward-box">
+        <div class="r-val" id="res-correct">0</div>
+        <div class="r-lbl">Correctas</div>
+      </div>
+      <div class="reward-box">
+        <div class="r-val" id="res-coins">+0</div>
+        <div class="r-lbl">Monedas</div>
+      </div>
+      <div class="reward-box">
+        <div class="r-val" id="res-acc">0%</div>
+        <div class="r-lbl">Precisión</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-next-level" onclick="continueAfterResult()"></button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="showMap()">Volver al mapa</button>
+  </div>
+</div>
+
+<!-- ══════════════ MISIONES ══════════════ -->
+<div class="screen hidden" id="screen-mission">
+  <div style="width:100%;max-width:420px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <button class="btn btn-outline" style="width:auto;padding:10px 18px;background:rgba(255,255,255,0.8)" onclick="showHome()">← Volver</button>
+      <h2 style="color:rgba(255,255,255,0.95);text-shadow:0 2px 8px rgba(0,0,0,0.3)">Misiones</h2>
+    </div>
+
+    <div class="streak-display">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-text" id="mission-streak-text">Racha: 0 días</div>
+    </div>
+
+    <div id="missions-list"></div>
+
+    <button class="btn btn-primary" onclick="showMap()" style="margin-top:8px">¡A jugar!</button>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+// ══════════════════════════════════════════════
+//  CONFIGURACIÓN DE MUNDOS
+// ══════════════════════════════════════════════
+const WORLDS = [
+  { id:1,  name:"Acuarela Azul",        emoji:"🌊", desc:"Títulos y primeras palabras",       color:"wc1",  bg:"w1",  minDiff:1, maxDiff:1, questionsNeeded:20 },
+  { id:2,  name:"Tierra de Ceramistas", emoji:"🏺", desc:"Autores y sus orígenes",            color:"wc2",  bg:"w2",  minDiff:2, maxDiff:2, questionsNeeded:20 },
+  { id:3,  name:"Jardín de Rosas",      emoji:"🌸", desc:"Personajes y sus nombres",          color:"wc3",  bg:"w3",  minDiff:3, maxDiff:3, questionsNeeded:20 },
+  { id:4,  name:"Verde Esmeralda",      emoji:"🌿", desc:"Tramas y grandes giros",            color:"wc4",  bg:"w4",  minDiff:4, maxDiff:4, questionsNeeded:20 },
+  { id:5,  name:"Galería Violeta",      emoji:"🎨", desc:"Temas, símbolos y significados",    color:"wc5",  bg:"w5",  minDiff:5, maxDiff:5, questionsNeeded:20 },
+  { id:6,  name:"Pinceladas de Otoño",  emoji:"🍂", desc:"Conexiones entre libros",           color:"wc6",  bg:"w6",  minDiff:6, maxDiff:6, questionsNeeded:20 },
+  { id:7,  name:"Tinta Roja",           emoji:"🖋️", desc:"Citas, frases y datos profundos",  color:"wc7",  bg:"w7",  minDiff:7, maxDiff:7, questionsNeeded:20 },
+  { id:8,  name:"El Carboncillo",       emoji:"✏️", desc:"Solo para grandes lectoras",        color:"wc8",  bg:"w8",  minDiff:8, maxDiff:8, questionsNeeded:20 },
+  { id:9,  name:"Noche de Luna",        emoji:"🌙", desc:"El desafío total",                  color:"wc9",  bg:"w9",  minDiff:1, maxDiff:8, questionsNeeded:20 },
+  { id:10, name:"El Gran Arcoíris",     emoji:"🌈", desc:"Lectora legendaria — sin fin",      color:"wc10", bg:"w10", minDiff:1, maxDiff:8, questionsNeeded:20 },
+];
+
+// ══════════════════════════════════════════════
+//  MISIONES DIARIAS
+// ══════════════════════════════════════════════
+const MISSIONS_POOL = [
+  { id:"m1", emoji:"🎨", title:"Acuarela del día", desc:"Completa un nivel en el Mundo Azul (Mundo 1) sin errores", reward:50, type:"perfect", world:1 },
+  { id:"m2", emoji:"🏺", title:"Tarde de cerámica", desc:"Responde 10 preguntas de personajes (Mundo 3)", reward:40, type:"questions", count:10, world:3 },
+  { id:"m3", emoji:"🖼️", title:"Pincel en mano", desc:"Juega 3 niveles en cualquier mundo", reward:60, type:"levels", count:3 },
+  { id:"m4", emoji:"🌸", title:"Flores de papel", desc:"Completa el Mundo de Tramas (Mundo 4)", reward:45, type:"complete_world", world:4 },
+  { id:"m5", emoji:"📝", title:"Idioma del corazón", desc:"Responde 5 preguntas en inglés correctamente", reward:55, type:"english", count:5 },
+  { id:"m6", emoji:"🕯️", title:"Lectura nocturna", desc:"Obtén 80% de aciertos en cualquier nivel", reward:35, type:"accuracy", threshold:0.8 },
+  { id:"m7", emoji:"🍂", title:"Otoño literario", desc:"Consigue 100 monedas en una sola sesión", reward:70, type:"coins_session", count:100 },
+  { id:"m8", emoji:"🌿", title:"Jardín de palabras", desc:"Completa un nivel de Conexiones (Mundo 6)", reward:65, type:"complete_world", world:6 },
+  { id:"m9", emoji:"🧡", title:"El fuego del amor", desc:"Completa un nivel del Kama Sutra o libros de pareja", reward:80, type:"book_tag", tag:"Kama-sutra" },
+  { id:"m10", emoji:"🗺️", title:"Exploradora literaria", desc:"Juega en 4 mundos diferentes hoy", reward:90, type:"worlds_visited", count:4 },
+];
+
+// ══════════════════════════════════════════════
+//  ESTADO DEL JUEGO
+// ══════════════════════════════════════════════
+let STATE = {
+  coins: 0,
+  currentWorld: 1,
+  currentLevel: 1,
+  worldProgress: {}, // { worldId: { levelsCompleted, bestAccuracy } }
+  streak: 0,
+  lastPlayDate: null,
+  missionsToday: [], // [{ id, completed }]
+  missionDate: null,
+  totalCorrect: 0,
+  totalAnswered: 0,
+  englishCorrect: 0,
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('libromania_state');
+    if (saved) STATE = { ...STATE, ...JSON.parse(saved) };
+    updateStreak();
+    generateDailyMissions();
+  } catch(e) {}
+}
+
+function saveState() {
+  localStorage.setItem('libromania_state', JSON.stringify(STATE));
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (!STATE.lastPlayDate) return;
+  const last = new Date(STATE.lastPlayDate);
+  const diff = (new Date() - last) / (1000*60*60*24);
+  if (diff >= 2) STATE.streak = 0;
+}
+
+function generateDailyMissions() {
+  const today = new Date().toDateString();
+  if (STATE.missionDate === today) return;
+  STATE.missionDate = today;
+  const shuffled = [...MISSIONS_POOL].sort(() => Math.random()-0.5);
+  STATE.missionsToday = shuffled.slice(0,3).map(m => ({ ...m, completed: false, progress: 0 }));
+  saveState();
+}
+
+// ══════════════════════════════════════════════
+//  PARTIDA ACTUAL
+// ══════════════════════════════════════════════
+let SESSION = {
+  world: 1,
+  level: 1,
+  questions: [],
+  qIndex: 0,
+  correct: 0,
+  answered: false,
+  coinsThisSession: 0,
+};
+
+// Timer
+let timerInterval = null;
+let timerSeconds = 0;
+
+function getWorldQuestions(worldId) {
+  const w = WORLDS[worldId - 1];
+  const pool = window.ALL_QUESTIONS.filter(q =>
+    q.diff >= w.minDiff && q.diff <= w.maxDiff
+  );
+  // Shuffle and pick
+  const shuffled = pool.sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, w.questionsNeeded);
+}
+
+// ══════════════════════════════════════════════
+//  NAVEGACIÓN
+// ══════════════════════════════════════════════
+function setWorldBg(worldId) {
+  const bg = document.getElementById('world-bg');
+  bg.className = 'world-bg w' + worldId;
+}
+
+function showHome() {
+  hideAll();
+  document.getElementById('screen-home').classList.remove('hidden');
+  setWorldBg(1);
+  refreshHomeStats();
+}
+
+function showMap() {
+  hideAll();
+  document.getElementById('screen-map').classList.remove('hidden');
+  renderWorldMap();
+}
+
+function showMissions() {
+  hideAll();
+  document.getElementById('screen-mission').classList.remove('hidden');
+  renderMissions();
+}
+
+function hideAll() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  clearTimer();
+}
+
+// ══════════════════════════════════════════════
+//  HOME
+// ══════════════════════════════════════════════
+function refreshHomeStats() {
+  document.getElementById('stat-coins').textContent = STATE.coins;
+  document.getElementById('stat-level').textContent = getMaxLevel();
+  document.getElementById('stat-streak').textContent = STATE.streak;
+}
+
+function getMaxLevel() {
+  let max = 1;
+  Object.values(STATE.worldProgress).forEach(wp => {
+    if (wp.levelsCompleted) max = Math.max(max, wp.levelsCompleted);
+  });
+  return max;
+}
+
+// ══════════════════════════════════════════════
+//  MAPA
+// ══════════════════════════════════════════════
+function renderWorldMap() {
+  document.getElementById('map-coins').textContent = STATE.coins + ' monedas';
+  const grid = document.getElementById('world-grid');
+  grid.innerHTML = '';
+  WORLDS.forEach((w, i) => {
+    const unlocked = i === 0 || isWorldUnlocked(w.id);
+    const progress = STATE.worldProgress[w.id] || { levelsCompleted: 0 };
+    const btn = document.createElement('button');
+    btn.className = `world-btn ${w.color} ${unlocked ? '' : 'locked'}`;
+    btn.innerHTML = `
+      ${!unlocked ? '<span class="lock-icon">🔒</span>' : ''}
+      <div class="w-num">${w.emoji}</div>
+      <div class="w-name">${w.name}</div>
+      <div style="font-size:0.65rem;opacity:0.7;margin-top:2px">${w.desc}</div>
+      <div class="w-prog" style="margin-top:6px">Nivel ${progress.levelsCompleted || 0}</div>
+    `;
+    if (unlocked) {
+      btn.onclick = () => startWorld(w.id);
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function isWorldUnlocked(worldId) {
+  if (worldId === 1) return true;
+  const prev = STATE.worldProgress[worldId - 1];
+  return prev && prev.levelsCompleted >= 1;
+}
+
+// ══════════════════════════════════════════════
+//  JUEGO
+// ══════════════════════════════════════════════
+function startWorld(worldId) {
+  const w = WORLDS[worldId - 1];
+  SESSION.world = worldId;
+  SESSION.level = (STATE.worldProgress[worldId]?.levelsCompleted || 0) + 1;
+  SESSION.questions = getWorldQuestions(worldId);
+  SESSION.qIndex = 0;
+  SESSION.correct = 0;
+  SESSION.coinsThisSession = 0;
+
+  setWorldBg(worldId);
+  hideAll();
+  document.getElementById('screen-question').classList.remove('hidden');
+  document.getElementById('q-world-badge').textContent = `${w.emoji} ${w.name}`;
+
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = SESSION.questions[SESSION.qIndex];
+  SESSION.answered = false;
+
+  // Progreso
+  const pct = (SESSION.qIndex / SESSION.questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-counter').textContent =
+    `Pregunta ${SESSION.qIndex + 1} de ${SESSION.questions.length}`;
+  document.getElementById('q-coins').textContent = STATE.coins + ' 💰';
+
+  // Contenido
+  document.getElementById('q-book-tag').textContent =
+    q.book ? `📚 ${q.book}${q.author ? ' · ' + q.author : ''}` : '📚 Especial';
+  document.getElementById('q-text').textContent = q.q;
+
+  // Opciones
+  const opts = document.getElementById('opts-list');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  // Shuffle options but track correct
+  const indices = [0,1,2,3];
+  const shuffled = shuffleWithCorrect(q.opts, q.correct);
+
+  shuffled.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, shuffled.correctIdx, q);
+    opts.appendChild(btn);
+  });
+
+  // Timer (20 segundos)
+  startTimer(20);
+}
+
+function shuffleWithCorrect(opts, correctIdx) {
+  const pairs = opts.map((o, i) => ({ o, isCorrect: i === correctIdx }));
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  return {
+    opts: pairs.map(p => p.o),
+    correctIdx: pairs.findIndex(p => p.isCorrect),
+  };
+}
+
+function selectAnswer(selectedIdx, correctIdx, q) {
+  if (SESSION.answered) return;
+  SESSION.answered = true;
+  clearTimer();
+
+  const buttons = document.querySelectorAll('.opt-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  const isCorrect = selectedIdx === correctIdx;
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) buttons[correctIdx].classList.add('reveal-correct');
+
+  if (isCorrect) {
+    SESSION.correct++;
+    STATE.totalCorrect++;
+    if (q.lang === 'en') STATE.englishCorrect++;
+    const bonus = q.diff || 1;
+    const earned = 10 + (bonus * 2);
+    STATE.coins += earned;
+    SESSION.coinsThisSession += earned;
+    showFeedback(true, earned);
+    flyCoins(earned);
+  } else {
+    showFeedback(false, 0);
+  }
+
+  STATE.totalAnswered++;
+  updateMissionProgress(q, isCorrect);
+  saveState();
+
+  setTimeout(() => {
+    SESSION.qIndex++;
+    if (SESSION.qIndex < SESSION.questions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 1400);
+}
+
+// ══════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════
+function startTimer(seconds) {
+  timerSeconds = seconds;
+  clearTimer();
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerDisplay();
+    if (timerSeconds <= 0) {
+      clearTimer();
+      timeOut();
+    }
+  }, 1000);
+  updateTimerDisplay();
+}
+
+function clearTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerDisplay() {
+  // Could add a visual timer if desired
+}
+
+function timeOut() {
+  if (SESSION.answered) return;
+  SESSION.answered = true;
+  const buttons = document.querySelectorAll('.opt-btn');
+  buttons.forEach(b => b.disabled = true);
+  // Reveal correct
+  const q = SESSION.questions[SESSION.qIndex];
+  // Note: we don't know shuffled correctIdx here — skip reveal, just move on
+  showFeedback(false, 0, '⏱️', '¡Tiempo!');
+  STATE.totalAnswered++;
+  saveState();
+  setTimeout(() => {
+    SESSION.qIndex++;
+    if (SESSION.qIndex < SESSION.questions.length) showQuestion();
+    else showResult();
+  }, 1200);
+}
+
+// ══════════════════════════════════════════════
+//  FEEDBACK
+// ══════════════════════════════════════════════
+function showFeedback(correct, coins, iconOverride, textOverride) {
+  const toast = document.getElementById('feedback-toast');
+  document.getElementById('fb-icon').textContent = iconOverride || (correct ? '✅' : '❌');
+  document.getElementById('fb-text').textContent = textOverride ||
+    (correct ? ['¡Excelente!','¡Perfecto!','¡Brillante!','¡Correcto!'][Math.floor(Math.random()*4)]
+             : ['Casi...','¡Seguí intentando!','No es esa...','Buena pregunta'][Math.floor(Math.random()*4)]);
+  document.getElementById('fb-coins').textContent = correct ? `+${coins} monedas` : '';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1100);
+}
+
+function flyCoins(amount) {
+  const count = Math.min(amount / 5, 5);
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'coin-fly';
+      el.textContent = '💰';
+      el.style.left = (40 + Math.random() * 200) + 'px';
+      el.style.top = (window.innerHeight * 0.6) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }, i * 120);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  RESULTADO
+// ══════════════════════════════════════════════
+function showResult() {
+  const total   = SESSION.questions.length;
+  const correct = SESSION.correct;
+  const pct     = Math.round((correct / total) * 100);
+  const passed  = pct >= 60;
+
+  if (passed) {
+    // Actualizar progreso
+    if (!STATE.worldProgress[SESSION.world]) {
+      STATE.worldProgress[SESSION.world] = { levelsCompleted: 0, bestAccuracy: 0 };
+    }
+    const prevLevels = STATE.worldProgress[SESSION.world].levelsCompleted;
+    STATE.worldProgress[SESSION.world].levelsCompleted = prevLevels + 1;
+    STATE.worldProgress[SESSION.world].bestAccuracy = Math.max(
+      STATE.worldProgress[SESSION.world].bestAccuracy || 0, pct
+    );
+
+    // Bonus de aprobación
+    const bonus = 25;
+    STATE.coins += bonus;
+    SESSION.coinsThisSession += bonus;
+
+    // Racha
+    const today = new Date().toDateString();
+    if (STATE.lastPlayDate !== today) {
+      STATE.streak++;
+      STATE.lastPlayDate = today;
+    }
+    saveState();
+
+    // ¿Se desbloquea un nuevo mundo?
+    const nextWorldId = SESSION.world + 1;
+    const justUnlocked = nextWorldId <= WORLDS.length && prevLevels === 0;
+    // prevLevels === 0 significa que era el primer nivel completado de este mundo
+    // → acaba de habilitar el siguiente
+
+    // Celebración de subida de nivel
+    celebrateLevelUp(
+      SESSION.world,
+      prevLevels + 1,
+      correct, total,
+      SESSION.coinsThisSession,
+      () => {
+        // Después de cerrar la celebración del nivel:
+        if (justUnlocked && nextWorldId <= WORLDS.length) {
+          // Celebración de mundo desbloqueado
+          celebrateWorldUnlock(nextWorldId, () => showMap());
+        }
+        // Si no hay mundo nuevo, simplemente volvemos (el botón ya lo maneja)
+      }
+    );
+
+  } else {
+    // No pasó — pantalla de reintento sin celebración
+    hideAll();
+    document.getElementById('screen-result').classList.remove('hidden');
+    document.getElementById('result-icon').textContent  = '💪';
+    document.getElementById('result-title').textContent = '¡Casi!';
+    document.getElementById('result-sub').textContent   =
+      `Necesitás 60% para avanzar. Llegaste al ${pct}%. ¡Vos podés!`;
+    document.getElementById('res-correct').textContent  = `${correct}/${total}`;
+    document.getElementById('res-coins').textContent    = `+${SESSION.coinsThisSession}`;
+    document.getElementById('res-acc').textContent      = pct + '%';
+    const btnNext = document.getElementById('btn-next-level');
+    btnNext.textContent = '↺ Intentar de nuevo';
+    btnNext.className   = 'btn btn-gold';
+    saveState();
+  }
+}
+
+function continueAfterResult() {
+  // Solo se llega acá desde la pantalla de reintento (falló el nivel)
+  startWorld(SESSION.world);
+}
+
+// ══════════════════════════════════════════════
+//  MISIONES
+// ══════════════════════════════════════════════
+function renderMissions() {
+  document.getElementById('mission-streak-text').textContent = `Racha: ${STATE.streak} días consecutivos`;
+  const list = document.getElementById('missions-list');
+  list.innerHTML = '';
+  STATE.missionsToday.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'mission-card';
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span style="font-size:1.4rem">${m.emoji}</span>
+        <div class="mission-title">${m.title} ${m.completed ? '✅' : ''}</div>
+      </div>
+      <div class="mission-desc">${m.desc}</div>
+      <div class="mission-reward">+${m.reward} monedas${m.completed ? ' — ¡Completada!' : ''}</div>
+    `;
+    if (m.completed) div.style.opacity = '0.65';
+    list.appendChild(div);
+  });
+}
+
+function updateMissionProgress(q, correct) {
+  STATE.missionsToday.forEach(m => {
+    if (m.completed) return;
+    if (m.type === 'english' && q.lang === 'en' && correct) {
+      m.progress = (m.progress || 0) + 1;
+      if (m.progress >= m.count) completeMission(m);
+    }
+    if (m.type === 'book_tag' && q.book && q.book.includes(m.tag) && correct) {
+      completeMission(m);
+    }
+  });
+}
+
+function completeMission(m) {
+  m.completed = true;
+  STATE.coins += m.reward;
+  showFeedback(true, m.reward, '🎨', `¡Misión: ${m.title}!`);
+  flyCoins(m.reward);
+  saveState();
+}
+
+// ══════════════════════════════════════════════
+//  SISTEMA DE CONFETI
+// ══════════════════════════════════════════════
+class Confetti {
+  constructor() {
+    this.canvas = document.getElementById('confetti-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.particles = [];
+    this.raf = null;
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    this.canvas.width  = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+  }
+
+  launch(count = 130, burst = false) {
+    const colors = [
+      '#f5a623','#5b3a8c','#d45e96','#4a90b8',
+      '#28a745','#ff6b6b','#ffd93d','#a8e6cf','#ffaad5'
+    ];
+    const cx = this.canvas.width  / 2;
+    const cy = this.canvas.height / 2;
+
+    for (let i = 0; i < count; i++) {
+      const angle = burst ? (Math.random() * Math.PI * 2) : 0;
+      const speed = burst ? (Math.random() * 14 + 4) : 0;
+      this.particles.push({
+        x:       burst ? cx : Math.random() * this.canvas.width,
+        y:       burst ? cy : -12,
+        vx:      burst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 5,
+        vy:      burst ? Math.sin(angle) * speed : (Math.random() * 4 + 1),
+        rot:     Math.random() * 360,
+        rotSpd:  (Math.random() - 0.5) * 10,
+        color:   colors[Math.floor(Math.random() * colors.length)],
+        w:       Math.random() * 12 + 5,
+        h:       Math.random() * 6  + 3,
+        shape:   Math.random() > 0.4 ? 'rect' : 'circle',
+        alpha:   1,
+        gravity: 0.18,
+        wobble:  Math.random() * 0.15,
+        t:       0,
+      });
+    }
+
+    if (!this.raf) this._tick();
+  }
+
+  _tick() {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    this.particles = this.particles.filter(p =>
+      p.alpha > 0.04 && p.y < this.canvas.height + 30
+    );
+
+    for (const p of this.particles) {
+      p.t++;
+      p.vy += p.gravity;
+      p.vx += Math.sin(p.t * p.wobble) * 0.3;
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.rot += p.rotSpd;
+
+      // Fade out near bottom
+      if (p.y > this.canvas.height * 0.75) p.alpha -= 0.025;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(p.alpha, 0);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+
+    if (this.particles.length > 0) {
+      this.raf = requestAnimationFrame(() => this._tick());
+    } else {
+      this.raf = null;
+      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+  }
+
+  stop() {
+    this.particles = [];
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+}
+
+const CONFETTI = new Confetti();
+
+// ══════════════════════════════════════════════
+//  CELEBRACIONES
+// ══════════════════════════════════════════════
+let _celCallback = null;
+
+function closeCelebration() {
+  document.getElementById('celebration-overlay').classList.add('hidden');
+  CONFETTI.stop();
+  if (_celCallback) { _celCallback(); _celCallback = null; }
+}
+
+function starsFor(pct) {
+  if (pct === 100) return '⭐⭐⭐';
+  if (pct >= 80)   return '⭐⭐';
+  return '⭐';
+}
+
+function celebrateLevelUp(worldId, levelNum, correct, total, coinsEarned, onDone) {
+  const w    = WORLDS[worldId - 1];
+  const pct  = Math.round((correct / total) * 100);
+  const perf = pct === 100;
+
+  const emoji  = perf ? '🏆' : pct >= 85 ? '🌟' : '🎉';
+  const title  = perf ? '¡Perfecto!' : pct >= 85 ? '¡Brillante!' : '¡Nivel superado!';
+  const phrase = perf
+    ? '¡Sin un solo error, Jimena!'
+    : pct >= 85
+      ? '¡Dominas este mundo!'
+      : '¡Seguís creciendo como lectora!';
+
+  document.getElementById('celebration-content').innerHTML = `
+    <div class="celebration-card">
+      <span class="cel-emoji">${emoji}</span>
+      <div class="cel-supra">${w.emoji} ${w.name} · Nivel ${levelNum}</div>
+      <div class="cel-title">${title}</div>
+      <div class="cel-stars">${starsFor(pct)}</div>
+      <div class="cel-sub">${phrase}</div>
+      <div class="cel-stats">
+        <div class="cel-stat">
+          <div class="v">${correct}/${total}</div>
+          <div class="l">Correctas</div>
+        </div>
+        <div class="cel-stat">
+          <div class="v">${pct}%</div>
+          <div class="l">Precisión</div>
+        </div>
+        <div class="cel-stat">
+          <div class="v" style="color:var(--gold)">+${coinsEarned}</div>
+          <div class="l">Monedas</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="closeCelebration()">¡Siguiente nivel! →</button>
+    </div>
+  `;
+
+  document.getElementById('celebration-overlay').classList.remove('hidden');
+  CONFETTI.launch(perf ? 200 : 140);
+  if (perf) setTimeout(() => CONFETTI.launch(100, true), 600);
+
+  _celCallback = onDone;
+}
+
+function celebrateWorldUnlock(newWorldId, onDone) {
+  const w    = WORLDS[newWorldId - 1];
+  const prev = WORLDS[newWorldId - 2];
+
+  document.getElementById('celebration-content').innerHTML = `
+    <div class="celebration-card">
+      <span class="cel-emoji">🗺️</span>
+      <div class="cel-supra">¡Mundo desbloqueado!</div>
+      <div class="cel-title">¡Sos increíble!</div>
+      <div class="cel-jimena">Completaste ${prev.emoji} ${prev.name}</div>
+
+      <div class="cel-world-badge ${w.color}">
+        <div class="w-emoji">${w.emoji}</div>
+        <div class="w-name">Mundo ${newWorldId}: ${w.name}</div>
+        <div class="w-desc">${w.desc}</div>
+      </div>
+
+      <button class="btn btn-gold" onclick="closeCelebrationAndEnterWorld(${newWorldId})">
+        ¡Explorar ${w.name}! ${w.emoji}
+      </button>
+      <button class="btn btn-outline" style="margin-top:10px;font-size:0.9rem" onclick="closeCelebration()">
+        Volver al mapa
+      </button>
+    </div>
+  `;
+
+  // Cambiar fondo al nuevo mundo
+  setWorldBg(newWorldId);
+
+  document.getElementById('celebration-overlay').classList.remove('hidden');
+
+  // 3 oleadas de confeti para el desbloqueo
+  CONFETTI.launch(180, true);
+  setTimeout(() => CONFETTI.launch(120, false), 500);
+  setTimeout(() => CONFETTI.launch(100, true),  1100);
+
+  _celCallback = onDone;
+}
+
+function closeCelebrationAndEnterWorld(worldId) {
+  document.getElementById('celebration-overlay').classList.add('hidden');
+  CONFETTI.stop();
+  _celCallback = null;
+  startWorld(worldId);
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+loadState();
+showHome();
+</script>
+
+</body>
+</html>
